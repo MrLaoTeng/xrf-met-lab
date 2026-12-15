@@ -24,3 +24,5 @@ for(const [page,entry] of [['index','teach'],['atom','atom'],['sim','sim']]){
     .replace(/<script .*?<\/script>/,()=>'<script>"use strict";\n'+code+'</script>');
   writeFileSync(join(dir,page+'.html'),html);
 }
+
+writeFileSync(join(dir,'hub.html'),read('hub.html'));

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MET Lab · 半导体量测平台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f8;color:#122f44;font:16px/1.7 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1100px;margin:auto;padding:6vh 5%}b{font-size:21px;letter-spacing:-.5px}
+b:before{content:"";display:inline-block;width:15px;height:15px;border-radius:50%;border:6px solid #008679;vertical-align:-5px;margin-right:10px}
+header{border-bottom:1px solid #dae4ea;padding:0 0 18px;display:flex;align-items:center;justify-content:space-between}
+h1{font-size:clamp(28px,4vw,42px);margin:44px 0 0}p{color:#526b7c;margin:6px 0 24px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+article{background:white;border:1px solid #dbe6ed;border-radius:18px;overflow:hidden;padding:0 26px 26px}
+svg{width:calc(100% + 52px);margin:0 -26px 18px;display:block;background:#10263a}
+small{color:#087d70;font-weight:600;letter-spacing:1px}
+h2{font-size:26px;margin:6px 0}a{display:inline-block;color:#007568;text-decoration:none;font-weight:600;font-size:14px;margin:3px 10px 3px 0}
+a:hover{text-decoration:underline}.btn{background:#087d70;padding:9px 16px;border-radius:8px;color:white}
+footer{margin-top:24px;color:#627889;font-size:13px}
+@media(max-width:720px){section{grid-template-columns:1fr}main{padding:22px 5%}header small{font-size:10px}h1{margin:24px 0 0}}
+</style></head><body><main>
+<header><b>MET Lab</b><small>SEMICONDUCTOR METROLOGY</small></header>
+<h1>半导体量测实验室</h1><p>选择量测方法，学习信号的物理来源，或直接进入虚拟仪器。</p>
+<section>
+<article><svg viewBox="0 0 440 160" role="img" aria-label="线宽与间距量测示意">
+<defs><pattern width="80" height="160" patternUnits="userSpaceOnUse" id="line"><rect x="15" width="38" height="160" fill="#7192ad"/><path d="M15 0V160M53 0V160" stroke="#cee4ef" stroke-width="4"/></pattern></defs>
+<rect width="440" height="160" fill="url(#line)"/><rect y="52" width="440" height="56" fill="#10263ae6"/>
+<path d="M175 50v60m38 -60v60m-38 -30h38m-31 -6l-7 6 7 6m24 -12l7 6-7 6" stroke="#68e3ce" fill="none" stroke-width="2"/><text x="231" y="86" fill="white" font-family="monospace" font-size="17">CD</text></svg>
+<small>01　/　电子束成像</small><h2>SEM MET Lab</h2><p>观察晶圆表面形貌，调节聚焦与像散，分析关键尺寸、间距和缺陷。</p>
+<a class="btn" href="https://mrlaoteng.github.io/sem-met-lab/">学习中心 ↗</a><a href="https://mrlaoteng.github.io/sem-met-lab/sim.html">仿真工作台 ↗</a></article>
+<article><svg viewBox="0 0 440 160" role="img" aria-label="X 射线荧光谱示意">
+<defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 32V0H32" stroke="#365066" fill="none"/></pattern></defs>
+<rect width="440" height="160" fill="url(#grid)"/>
+<path d="M0 133H56Q68 133 72 84Q76 133 88 133H155Q169 133 175 20Q181 133 195 133H204Q210 133 214 101Q218 133 226 133H305Q315 133 322 59Q329 133 343 133H440" stroke="#52e1cb" fill="#189a9560" stroke-width="2.5"/>
+<g fill="#c8ecf1" font-family="monospace" font-size="14"><text x="65" y="72">Si</text><text x="191" y="35">Ti</text><text x="316" y="46">Cu</text></g></svg>
+<small>02　/　X 射线荧光</small><h2>XRF MET Lab</h2><p>从原子跃迁到特征峰，比较金属、氮化物和氧化物的光谱，反演薄膜厚度。</p>
+<a class="btn" href="index.html">学习中心 →</a><a href="atom.html">原子实验</a><a href="sim.html">光谱工作台</a></article>
+</section><footer>教学模拟 · 合成数据不用于生产判定。SEM 通过网络访问，两个模块分别管理学习进度。</footer>
+</main></body></html>

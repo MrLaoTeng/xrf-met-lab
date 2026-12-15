@@ -187,3 +187,6 @@ canvas{margin:0}
 .screen button{min-height:25px}
 .legend{display:none}
 }
+
+[hidden]{display:none!important}#filmInfo{line-height:1.6}#excite{color:#006d61;background:#eaf6f3}#metal{max-width:62%}
+.home{font-size:13px}.head{position:relative}@media(max-width:620px){.brand span{display:none}.home{font-size:11px}nav{gap:6px}.brand svg{width:20px}.head{padding:0 5px}}@media(max-width:375px){.brand{font-size:0}.home{font-size:10px}nav a{font-size:11px}}

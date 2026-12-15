@@ -1,5 +1,5 @@
 import {header,$,fmt,save} from './common.js';
-import {defaults,validate,recipes,controls,elements} from './config.js';
+import {defaults,validate,recipes,controls,films,lineOf,edgeName,withFilm,suggested} from './config.js';
 import {forward,acquire,bin} from './physics.js';
 import {analyze,settings,summary} from './analysis.js';
 import {plot} from './plot.js';
@@ -7,25 +7,26 @@ header(2);
 const url=new URLSearchParams(location.search);
 let recipe=Object.hasOwn(recipes,url.get('recipe'))?url.get('recipe'):'film';
 let p=defaults(recipe),y,ref=null,seed=0,readAt,log=false,zoom=false,roi=true,records=[];
+if(Object.hasOwn(films,url.get('film')))p=withFilm(p,url.get('film'));
 if(url.has('energy')){
   try{p=validate({...p,energy:+url.get('energy'),thickness:url.has('bare')?0:p.thickness})}catch{}
 }
-$('lab').innerHTML=`<div class="row bar"><label>实验 <select id="recipe">${Object.entries(recipes).map(([id,[name]],i)=>'<option value="'+id+'">0'+(i+1)+' · '+name+'</option>').join('')}</select></label>
+$('lab').innerHTML=`<div class="row bar"><label>实验 <select id="recipe">${Object.entries(recipes).map(([id,[name]],i)=>'<option value="'+id+'">'+String(i+1).padStart(2,'0')+' · '+name+'</option>').join('')}</select></label>
 <div class="buttons"><button id="pin">固定对比</button><button id="ten">连测 10 次</button><button id="acquire" class="primary">▶　采集</button></div></div>
 <div class="work"><div class="observation"><div class="screen">
 <div class="row"><strong>能量光谱 <small id="state"></small></strong><div class="buttons"><button id="roi" aria-pressed="true">ROI</button><button id="log">Log</button><button id="zoom">峰区</button></div></div>
 <canvas id="chart" aria-label="XRF 光谱，横轴能量，纵轴计数。虚线标记理论峰位"></canvas>
 <div class="row legend"><span id="cursor">移动或轻触光谱读取能道</span><span id="compare"></span></div></div>
 <section class="out">
-<div class="metrics"><div><label>Kα 净面积</label><b id="net"></b></div><div><label>总计数率</label><b id="cps"></b></div><div><label>反演膜厚</label><b id="nm"></b></div><div><label>估计值 − 真值</label><b id="error"></b></div></div>
+<div class="metrics"><div><label id="area">α 净面积</label><b id="net"></b></div><div><label>总计数率</label><b id="cps"></b></div><div><label>反演膜厚</label><b id="nm"></b></div><div><label>估计值 − 真值</label><b id="error"></b></div></div>
 <div class="row"><span id="status" role="status"></span><button id="results">记录 (0)</button></div></section></div>
 <section class="panel"><div class="row"><h2>实验参数</h2><button id="reset">恢复预设</button></div>
 <div id="task"></div><div id="params"></div>
 <details open><summary>谱峰分析</summary><p id="analysis"></p></details>
-<details><summary>模型说明</summary><p>Si 衬底上的单层纯金属。单色激发，固定几何。NIST 谱线能量 + 教学饱和曲线 + 高斯响应。虚线为参考能量，不代表检出。预览为期望谱，采集按有效时间瞬时生成泊松计数。</p><p>Kα ±0.20 keV 窗口扣除已知背景，再按预设模板校正，净值须大于 3√背景。使用预设响应曲线和假设密度反演。仅限教学，不能用于生产。</p></details>
+<details><summary>模型说明</summary><p>Si 衬底上的单层膜。化合物按固定目标元素质量分数计算，不生成 N/O 谱线，不反演未知成分。单色激发，固定几何。NIST 谱线能量 + 教学饱和曲线 + 高斯响应。虚线为参考能量，不代表检出。预览为期望谱，采集按有效时间瞬时生成泊松计数。</p><p>α₁ ±0.20 keV 窗口扣除已知连续背景与拟合 Si 贡献，再按预设模板校正，净值须大于 3√背景。使用预设响应曲线和假设密度反演。仅限教学，不能用于生产。</p></details>
 <details><summary>文件与导出</summary><div class="buttons"><button id="csv">光谱 CSV</button><button id="png">谱图 PNG</button><button id="export">导出 Recipe</button><button id="import">导入 Recipe</button><input type="file" id="file" accept=".json" hidden></div><p id="fileInfo" role="status"></p></details>
 </section></div>
-<dialog id="modal"><div class="row"><h2>本次会话 · 采集记录</h2><button id="close">关闭</button></div><p id="stats"></p><div class="scroll"><table><thead><tr><th>序号</th><th>材料</th><th>真值 nm</th><th>反演 nm</th><th>误差 nm</th><th>Kα 净面积</th></tr></thead><tbody id="rows"></tbody></table></div><p>仅保留最近 1000 条，刷新页面清空。失败项不参加统计。</p><button id="report" class="primary">导出记录 CSV</button></dialog>`;
+<dialog id="modal"><div class="row"><h2>本次会话 · 采集记录</h2><button id="close">关闭</button></div><p id="stats"></p><div class="scroll"><table><thead><tr><th>序号</th><th>材料</th><th>真值 nm</th><th>反演 nm</th><th>误差 nm</th><th>α 净面积</th></tr></thead><tbody id="rows"></tbody></table></div><p>仅保留最近 1000 条，刷新页面清空。失败项不参加统计。</p><button id="report" class="primary">导出记录 CSV</button></dialog>`;
 const canvas=$('chart');
 let batch=[];
 function draw(){
@@ -41,7 +42,12 @@ function display(acquired=false){
   $('status').parentElement.dataset.value=$('nm').textContent;
   $('error').textContent=(a.reason?'—':fmt(a.nm-p.thickness))+' nm';
   $('status').textContent=a.reason||('真值 '+p.thickness+' nm · '+(acquired?'已记录':'教学期望谱'));
-  $('analysis').textContent=p.metal+' Kα₁ '+fmt(elements[p.metal].a,3)+' keV　·　K 边 '+fmt(elements[p.metal].edge,3)+' keV。ROI 总计数 '+fmt(a.gross,1)+'，背景 '+fmt(a.bg,1)+'。反演面密度 '+fmt(a.mass,3)+' μg/cm²。';
+  const el=lineOf(p.metal),[target,,weight,use]=films[p.metal];
+  $('area').textContent=target+' '+el.series+'α 净面积';
+  $('filmInfo').textContent=use+' · '+target+' 质量分数 '+fmt(weight*100,1)+'%（预设） · '+edgeName(el)+' 边 '+fmt(el.edge,3)+' keV'+(el.betaEdge?' · L₂ 边 '+fmt(el.betaEdge,3)+' keV':'')+(weight<1?'。只模拟金属信号，未模拟 N/O 谱线。':'');
+  $('excite').hidden=p.energy>(el.betaEdge||el.edge);
+  $('excite').textContent='调至 '+suggested(p.metal)+' keV 激发';
+  $('analysis').textContent=target+' '+el.series+'α₁ '+fmt(el.a,3)+' keV　·　'+edgeName(el)+' 边 '+fmt(el.edge,3)+' keV。ROI 总计数 '+fmt(a.gross,1)+'，背景含 Si 贡献 '+fmt(a.bg,1)+'。反演面密度 '+fmt(a.mass,3)+' μg/cm²。';
   $('compare').textContent=ref?'━ 对比 '+ref.label:'';
   $('pin').textContent=ref?'取消对比':'固定对比';
   $('cursor').textContent='虚线 · 理论峰位';
@@ -55,14 +61,14 @@ function input(key){
 function init(){
   $('recipe').value=recipe;
   const [,lesson,note]=recipes[recipe];
-  $('task').innerHTML=note+' <a href="index.html#'+lesson+'">相关课程 ↗</a>';
-  $('params').innerHTML=`<h4>01　样品真值</h4><label class="row">膜层 / 衬底<select id="metal"><option value="Ti">Ti / Si</option><option value="Cu">Cu / Si</option></select></label>
+  const task=p.metal===defaults(recipe).metal||['electrode','highk'].includes(recipe)?note:
+    '自选膜层 '+p.metal+' / Si · 保持入射能量不变，比较峰位与强度。切换材料会重设密度，恢复预设可回到原实验。';
+  $('task').innerHTML=task+' <a href="index.html#'+lesson+'">相关课程 ↗</a>';
+  $('params').innerHTML=`<h4>01　样品真值</h4><label class="row">膜层 / 衬底<select id="metal">${['半导体与互连','氮化物与氧化物','封装与常见金属'].map((group,i)=>'<optgroup label="'+group+'">'+Object.keys(films).slice([0,12,22][i],[12,22,32][i]).map(m=>'<option value="'+m+'">'+m+' / Si</option>').join('')+'</optgroup>').join('')}</select></label><p id="filmInfo" class="muted"></p><button id="excite"></button>
   ${input('thickness')}${input('density')}<h4>02　激发与采集</h4>${input('energy')}${input('flux')}${input('time')}${input('width')}<h4>03　量测模型</h4>${input('assumed')}`;
   $('metal').value=p.metal;
-  $('metal').onchange=()=>{
-    const metal=$('metal').value,d=metal==='Ti'?4.5:8.95;
-    p={...p,metal,density:d,assumed:d};init();
-  };
+  $('metal').onchange=()=>{p=withFilm(p,$('metal').value);init()};
+  $('excite').onclick=()=>{p.energy=suggested(p.metal);init()};
   for(const key of Object.keys(controls)){
     const slider=$(key),field=$(key+'Val');
     slider.oninput=()=>{p[key]=+slider.value;field.value=p[key];display()};
@@ -115,7 +121,7 @@ canvas.onpointermove=canvas.onpointerdown=e=>{
   const i=readAt(e.clientX-canvas.getBoundingClientRect().left);
   $('cursor').textContent=fmt(i*bin)+' keV · '+fmt(y[i],1)+' ct';
 };
-$('csv').onclick=()=>save('xrf-spectrum.csv','energy_keV,counts,mode,seed,model\n'+Array.from(y,(v,i)=>[fmt(i*bin),v,$('state').textContent.startsWith('采集')?'sample':'expected',$('state').textContent.startsWith('采集')?seed:'','teaching-v1'].join(',')).join('\n'),'text/csv');
+$('csv').onclick=()=>save('xrf-spectrum.csv','energy_keV,counts,mode,seed,model\n'+Array.from(y,(v,i)=>[fmt(i*bin),v,$('state').textContent.startsWith('采集')?'sample':'expected',$('state').textContent.startsWith('采集')?seed:'','teaching-v1.0-preview2'].join(',')).join('\n'),'text/csv');
 $('png').onclick=()=>{
   const copy=document.createElement('canvas');copy.width=canvas.width;copy.height=canvas.height+44;
   const ctx=copy.getContext('2d');ctx.fillStyle='#10263a';ctx.fillRect(0,0,copy.width,copy.height);

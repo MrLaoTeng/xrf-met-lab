@@ -17,7 +17,7 @@ test('课程、实验与图示可达',()=>{
   for(const id of Object.keys(recipes))assert.deepEqual(validate(defaults(id)),defaults(id));
 });
 test('输入边界',()=>{
-  for(const patch of [{metal:'W'},{energy:NaN},{time:0},{width:131},{thickness:-1},{assumed:'3'}])assert.throws(()=>forward({...p,...patch}));
+  for(const patch of [{metal:'unknown'},{metal:'constructor'},{metal:['Ti']},{energy:NaN},{time:0},{width:131},{thickness:-1},{assumed:'3'}])assert.throws(()=>forward({...p,...patch}));
 });
 test('吸收边和谱峰',()=>{
   assert.equal(elements.Ti.edge,4.96458);
@@ -62,3 +62,32 @@ test('失败值及小样本统计',()=>{
   assert.equal(summary([null,NaN,1]).sd,null);
   assert.deepEqual(summary([1,2,3,null]),{n:3,mean:2,sd:1});
 })
+
+import {films,withFilm,suggested,lineOf} from '../src/config.js';
+import {levels,orbit} from '../src/diagrams.js';
+test('全材料反演、激发阈值、低能峰重叠',()=>{
+  assert.equal(Object.keys(films).length,32);
+  for(const metal of Object.keys(films)){
+    for(const width of [60,135,300]){
+      const q=withFilm({...p,energy:suggested(metal),width,thickness:15},metal);
+      const ans=analyze(forward(q),settings(q));
+      assert.ok(Math.abs(ans.nm-15)<1e-7,metal+' '+ans.nm);
+      q.energy=Math.floor(lineOf(metal).edge*100)/100;
+      assert.equal(analyze(forward(q),settings(q)).nm,null);
+    }
+  }
+});
+test('L 边分开激发，图示与数据一致',()=>{
+  assert.equal(elements.W.a,8.398242);
+  assert.ok(profile('W',135,11)[967]<1e-12);
+  assert.ok(profile('W',135,12)[967]>.005);
+  for(const [m,e] of Object.entries(elements)){
+    assert.ok(e.a<e.edge&&e.a2<e.a&&e.b<(e.betaEdge||e.edge));
+    for(const art of [levels,orbit])assert.ok(art(m,3).includes(e.series+'α₁'));
+  }
+});
+test('相同密度和几何下 TiN 的 Ti 信号较弱',()=>{
+  const v={...p,metal:'TiN'};
+  assert.ok(forward(v)[451]<y[451]);
+  assert.ok(Math.abs(analyze(forward(v),settings(v)).nm-30)<1e-8);
+});
