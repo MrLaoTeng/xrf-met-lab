@@ -2,7 +2,7 @@
 
 独立的中文能量色散 X 射线荧光（EDXRF）教学和仿真实验。浏览器计算，不上传数据。合成结果只供教学。当前版本为 1.0.0-preview.2，未验证真实机台定量性能。
 
-[半导体量测总入口](https://mrlaoteng.github.io/xrf-met-lab/hub.html) · [课程](https://mrlaoteng.github.io/xrf-met-lab/) · [原子实验](https://mrlaoteng.github.io/xrf-met-lab/atom.html) · [光谱工作台](https://mrlaoteng.github.io/xrf-met-lab/sim.html)
+[半导体量测总入口](https://mrlaoteng.github.io/) · [课程](https://mrlaoteng.github.io/xrf-met-lab/) · [原子实验](https://mrlaoteng.github.io/xrf-met-lab/atom.html) · [光谱工作台](https://mrlaoteng.github.io/xrf-met-lab/sim.html)
 
 ## 材料库
 
